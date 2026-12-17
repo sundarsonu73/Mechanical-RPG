@@ -1,4 +1,4 @@
-const CACHE = 'mechanical-rpg-mobile-v8';
+const CACHE = 'mechanical-rpg-mobile-v10-tarnished-combat';
 const CORE = [
   './', './index.html', './numericals.js', './rpg.js',
   './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png'
