@@ -56,3 +56,31 @@ IMPORTANT
 - The game is an exam-preparation aid. Verify any disputed solution against
   standard texts or official exam material; generated questions can contain
   errors and should not replace rigorous checking.
+
+
+ANIMATION UPDATE
+- Added subtle drifting ash/ember ambience and title glow.
+- Added animated world selection, touch feedback, question entrance, staggered answers, correct-hit and incorrect-hit effects.
+- Added boss-panel entrance, health-bar gleam, reward sigil fanfare, and mobile navigation feedback.
+- Respects the device's Reduce Motion accessibility setting.
+- Service worker cache version bumped so GitHub Pages clients fetch the updated interface.
+
+
+TARNISHED COMBAT UPDATE (v10)
+-----------------------------
+- Added a mobile-responsive pixel-art warrior vs boss battlefield to normal
+  Engineering / Intuition questions and challenge encounters.
+- Warrior weapon art and equipment label change with the equipped Armory relic
+  (Rusted Greatblade, Caliper Fang, Torque Cleaver or Astrolabe Saber).
+- Correct answers trigger a lunge, slash, pixelated crimson hit particles and
+  boss-health reduction. Region guardians are defeated after five successful
+  strikes; the next guardian then takes their place.
+- A 60-second per-question timer is shown. When it expires, the boss performs
+  one counterattack that removes 5 HP for that question. Wrong answers also
+  trigger a counter animation and cost HP.
+- At 0 HP, the encounter pauses and a revision/death panel displays the
+  question and explanation. Read it, then return to the world with half HP
+  (minimum 30).
+- Updated the visual palette to storm-slate, tarnished silver, muted moss and
+  restrained crimson instead of bright gold.
+- Respects prefers-reduced-motion.
