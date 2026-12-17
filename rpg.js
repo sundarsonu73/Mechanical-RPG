@@ -34,6 +34,164 @@
   state.unlockedSkills = safeArray(state.unlockedSkills);
   state.bosses = state.bosses && typeof state.bosses === 'object' ? state.bosses : {};
   state.achievements = safeArray(state.achievements);
+  state.regionBattles = state.regionBattles && typeof state.regionBattles === 'object' ? state.regionBattles : {};
+
+  // --- Battlefield, equipped warrior, one-minute counterattacks and revision death gate ---
+  const bossTitles = {
+    eng: ['The Ashen Warden', 'The Shattered Colossus', 'The Drowned Sentinel', 'The Furnace Revenant', 'The Pale Foundry Knight', 'The Ironbound Executioner', 'The Hollow Artificer', 'The Rusted Saint', 'The Observatory Shade', 'The Nameless Steward'],
+    int: ['The Veiled Observer', 'The Logic Devourer', 'The Errant Oracle', 'The Glass Alchemist', 'The Measureless Wraith', 'The False Investigator']
+  };
+  const weaponNames = { rusted: 'Rusted Greatblade', caliper: 'Caliper Fang', torque: 'Torque Cleaver', astrolabe: 'Astrolabe Saber' };
+  let combatInterval = null;
+  let combatSeconds = 0;
+  let combatAttacked = false;
+  let combatContext = 'field';
+  let combatQuestion = null;
+  let deathContext = 'field';
+
+  function battleKey(m, w) { return `${m}:${w}`; }
+  function battleRecord(m, w) {
+    const key = battleKey(m, w);
+    if (!state.regionBattles[key]) state.regionBattles[key] = { hp: 100, slain: 0 };
+    return state.regionBattles[key];
+  }
+  function roman(n) {
+    const vals = [[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']]; let out = '';
+    for (const [v, sym] of vals) while (n >= v) { out += sym; n -= v; }
+    return out || 'I';
+  }
+  function weaponShape(id) {
+    if (id === 'caliper') return '<path d="M72 50L91 15l4 2-12 37zM67 48L82 13l4 1-7 38z" fill="#b6c1b9"/><path d="M69 48l12-5 2 4-12 6z" fill="#56625d"/><path d="M67 51l8 7-4 4-8-7z" fill="#5a4940"/>';
+    if (id === 'torque') return '<path d="M77 53h6v-32h-6z" fill="#747f79"/><path d="M66 15h28v15H66z" fill="#89918a"/><path d="M68 12h24v5H68z" fill="#bac0b6"/><path d="M68 29h24v5H68z" fill="#4e5b56"/><path d="M76 53l8 0 4 8-16 0z" fill="#5a4940"/>';
+    if (id === 'astrolabe') return '<path d="M79 5h4v50h-4z" fill="#8e9992"/><path d="M72 9h18v4H72z" fill="#bbc2b8"/><path d="M73 5h4v13h-4zM85 5h4v13h-4z" fill="#6e7b75"/><path d="M91 4a13 13 0 1 1-15 20 10 10 0 1 0 15-20z" fill="#aebbb0"/><path d="M75 54l12 0 3 7H72z" fill="#5b4940"/>';
+    return '<path d="M72 47l7-4 14-31-4-3-19 29z" fill="#bbc4bb"/><path d="M68 44l13-13 3 3-13 13z" fill="#69756f"/><path d="M67 47l8 7-4 4-8-7z" fill="#4a3c35"/>';
+  }
+  function setWeapon(prefix) {
+    const group = $id(prefix === 'fieldBattle' ? 'fieldWeapon' : 'challengeWeapon');
+    if (group) group.innerHTML = weaponShape(state.equipped || 'rusted');
+    const gear = $id(prefix === 'fieldBattle' ? 'fieldGear' : 'challengeGear');
+    if (gear) gear.textContent = `${weaponNames[state.equipped] || 'Rusted Greatblade'} · Ashen plate · Tarnished shield`;
+  }
+  function renderArena(prefix, q, m, w, enemyHP, mode = 'field') {
+    const root = $id(prefix); if (!root) return;
+    root.classList.remove('strike', 'counter', 'defeated', 'player-fallen', 'world-moss', 'world-frost', 'world-rust', 'world-void');
+    root.classList.add((Number(w) % 4 === 0) ? 'world-moss' : (Number(w) % 4 === 1) ? 'world-frost' : (Number(w) % 4 === 2) ? 'world-rust' : 'world-void');
+    const bossName = $id(prefix === 'fieldBattle' ? 'fieldBossName' : 'challengeBossName');
+    if (bossName) {
+      if (mode === 'field') {
+        const rec = battleRecord(m, w);
+        if (rec.hp <= 0) rec.hp = 100;
+        bossName.textContent = `${bossTitles[m]?.[Number(w)] || 'The Ashen Warden'} · ${roman((rec.slain || 0) + 1)}`.toUpperCase();
+        enemyHP = rec.hp;
+      } else if (mode === 'boss') bossName.textContent = ($id('bossName')?.textContent || 'THE REGION WARDEN').toUpperCase();
+      else bossName.textContent = mode === 'review' ? 'THE FORGOTTEN SHADE' : 'THE WANDERING WRAITH';
+    }
+    const bar = $id(prefix === 'fieldBattle' ? 'fieldEnemyHp' : 'challengeEnemyHp');
+    if (bar) bar.style.width = `${Math.max(0, Math.min(100, Number(enemyHP ?? 100)))}%`;
+    const playerBar = $id(prefix === 'fieldBattle' ? 'fieldPlayerHp' : 'challengePlayerHp');
+    if (playerBar) playerBar.style.width = `${Math.max(0, Math.min(100, state.hp / Math.max(1, state.maxHp) * 100))}%`;
+    setWeapon(prefix);
+    const event = $id(prefix === 'fieldBattle' ? 'fieldEvent' : 'challengeEvent');
+    if (event) { event.textContent = mode === 'review' ? 'The old mistake waits to be understood.' : 'Answer within 60 seconds or the Warden strikes · −5 HP.'; event.className = 'arena-event'; }
+    const blood = $id(prefix === 'fieldBattle' ? 'fieldBlood' : 'challengeBlood'); if (blood) blood.innerHTML = '';
+  }
+  function arenaEvent(prefix, text, kind = '') {
+    const event = $id(prefix === 'fieldBattle' ? 'fieldEvent' : 'challengeEvent');
+    if (!event) return;
+    event.textContent = text; event.className = `arena-event ${kind}`;
+  }
+  function animateStrike(prefix, defeated = false) {
+    const root = $id(prefix); if (!root) return;
+    root.classList.remove('counter', 'strike', 'defeated'); void root.offsetWidth;
+    root.classList.add('strike');
+    if (defeated) root.classList.add('defeated');
+    const blood = $id(prefix === 'fieldBattle' ? 'fieldBlood' : 'challengeBlood');
+    if (blood) {
+      blood.innerHTML = '';
+      for (let i = 0; i < 13; i++) {
+        const pixel = document.createElement('i'); pixel.className = 'blood-pixel';
+        pixel.style.left = `${66 + Math.random() * 20}%`;
+        pixel.style.top = `${33 + Math.random() * 34}%`;
+        pixel.style.setProperty('--dx', `${Math.round((Math.random() - .5) * 48)}px`);
+        pixel.style.setProperty('--dy', `${Math.round((Math.random() - .5) * 34)}px`);
+        pixel.style.animationDelay = `${Math.random() * 90}ms`;
+        blood.appendChild(pixel);
+      }
+    }
+    window.setTimeout(() => root.classList.remove('strike'), 650);
+  }
+  function animateCounter(prefix) {
+    const root = $id(prefix); if (!root) return;
+    root.classList.remove('strike', 'defeated', 'counter'); void root.offsetWidth; root.classList.add('counter');
+    window.setTimeout(() => root.classList.remove('counter'), 600);
+  }
+  function updateArenaHealth(prefix) {
+    const bar = $id(prefix === 'fieldBattle' ? 'fieldPlayerHp' : 'challengePlayerHp');
+    if (bar) bar.style.width = `${Math.max(0, Math.min(100, state.hp / Math.max(1, state.maxHp) * 100))}%`;
+  }
+  function stopCombatClock() {
+    if (combatInterval) clearInterval(combatInterval);
+    combatInterval = null;
+  }
+  function formatClock(seconds) {
+    return `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
+  }
+  function triggerDeath(q, context, reason) {
+    stopCombatClock();
+    state.hp = 0; deathContext = context;
+    const topic = $id('deathTopic'), prompt = $id('deathPrompt'), explanation = $id('deathExplanation');
+    if (topic) topic.textContent = q?.title || 'Return to the fundamentals';
+    if (prompt) prompt.textContent = q?.q || 'Revisit the governing principles before returning to the arena.';
+    if (explanation) explanation.textContent = q?.why || 'Review the relevant definitions, assumptions, equations and units. Work through the derivation on paper before trying again.';
+    const lead = document.querySelector('.death-lead');
+    if (lead) lead.textContent = reason === 'timeout' ? 'You hesitated for too long. The Warden struck you down.' : 'Your strength is spent. The lesson remains.';
+    if (context === 'challenge') $id('challengeModal')?.classList.add('hide');
+    $id('deathOverlay')?.classList.remove('hide');
+    save(); render();
+  }
+  function applyPlayerDamage(amount, prefix, q, context, reason) {
+    state.hp = Math.max(0, state.hp - amount);
+    animateCounter(prefix);
+    arenaEvent(prefix, `THE WARDEN STRIKES · −${amount} HP`, 'hurt');
+    updateArenaHealth(prefix); save(); render();
+    if (state.hp <= 0) triggerDeath(q, context, reason);
+  }
+  function startCombatClock(prefix, q, context) {
+    stopCombatClock();
+    combatSeconds = 0; combatAttacked = false; combatContext = context; combatQuestion = q;
+    const clock = $id(prefix === 'fieldBattle' ? 'fieldTimer' : 'challengeTimer');
+    if (clock) { clock.textContent = '01:00'; clock.classList.remove('urgent'); }
+    combatInterval = window.setInterval(() => {
+      combatSeconds++;
+      const remaining = Math.max(0, 60 - combatSeconds);
+      if (clock) { clock.textContent = formatClock(remaining); clock.classList.toggle('urgent', remaining <= 10 && remaining > 0); }
+      if (combatSeconds >= 60 && !combatAttacked) {
+        combatAttacked = true;
+        stopCombatClock();
+        applyPlayerDamage(5, prefix, q, context, 'timeout');
+      }
+    }, 1000);
+  }
+  function damageRegionGuardian(q) {
+    const rec = battleRecord(map, q.world ?? selectedWorld[map]);
+    rec.hp = Math.max(0, Number(rec.hp || 100) - 20);
+    const defeated = rec.hp <= 0;
+    if (defeated) {
+      rec.hp = 0; rec.slain = (rec.slain || 0) + 1;
+      state.xp += 45; state.coins += 12;
+    }
+    const bar = $id('fieldEnemyHp'); if (bar) bar.style.width = `${rec.hp}%`;
+    animateStrike('fieldBattle', defeated);
+    arenaEvent('fieldBattle', defeated ? 'WARDEN SLAIN · THE FOG RECEDES' : 'A CLEAN STRIKE · THE WARDEN BLEEDS', 'hit');
+    return defeated;
+  }
+  $id('deathReturn')?.addEventListener('click', () => {
+    state.hp = Math.max(30, Math.ceil(state.maxHp * .5));
+    save(); render();
+    $id('deathOverlay')?.classList.add('hide');
+    if (deathContext === 'challenge') showExtra('quests');
+    else setMap(map);
+  });
 
   function save() {
     try { localStorage.setItem('mechanicalRPGSave', JSON.stringify(state)); }
@@ -105,6 +263,8 @@
     $id('difficulty').textContent = current.level || 'FIELD ENCOUNTER';
     $id('qTitle').textContent = current.title || 'Mission';
     $id('question').textContent = current.q || '';
+    renderArena('fieldBattle', current, map, selectedWorld[map], null, 'field');
+    startCombatClock('fieldBattle', current, 'field');
     $id('feedback').innerHTML = '';
     $id('feedback').className = '';
     $id('continueBtn').classList.add('hide');
@@ -127,6 +287,7 @@
       ok = String(input).trim() !== '' && Number.isFinite(value) && Math.abs(value - Number(current.answer)) <= Number(current.tol || 0.01);
     } else ok = Number(input) === Number(current.c);
     answered = true;
+    stopCombatClock();
     const baseXP = levelValue(current) >= 5 ? 75 : levelValue(current) === 4 ? 60 : levelValue(current) === 3 ? 40 : 25;
     let earned = 0;
     if (ok) {
@@ -141,7 +302,10 @@
       state.hp = Math.min(state.maxHp, state.hp + 2);
     } else {
       state.hp = Math.max(0, state.hp - 5); state.streak = 0;
+      animateCounter('fieldBattle');
+      arenaEvent('fieldBattle', 'THE WARDEN PUNISHES THE ERROR · −5 HP', 'hurt');
     }
+    const bossDefeated = ok ? damageRegionGuardian(current) : false;
     const doneKey = `${map}:${current.index}`;
     if (!state.done.includes(doneKey)) state.done.push(doneKey);
     recordLearning(current, map, ok);
@@ -152,10 +316,11 @@
     });
     const expected = current.type === 'nat' ? `<p>Expected: <b>${Number(current.answer).toPrecision(6)} ${current.unit || ''}</b></p>` : '';
     $id('feedback').className = `feedback ${ok ? 'good' : 'bad'}`;
-    $id('feedback').innerHTML = `<b>${ok ? `Correct · +${earned} XP` : 'Incorrect · −5 HP · Added to Forgotten Knowledge'}</b>${expected}<p>${current.why || ''}</p>${ok && map === 'int' ? `<b>🔮 Mana gained · +${current.mana || 10}</b>` : ''}`;
+    $id('feedback').innerHTML = `<b>${ok ? `Correct · +${earned} XP` : 'Incorrect · −5 HP · Added to Forgotten Knowledge'}</b>${bossDefeated ? '<p><b>Region guardian defeated · +45 XP · +12 runes</b></p>' : ''}${expected}<p>${current.why || ''}</p>${ok && map === 'int' ? `<b>🔮 Mana gained · +${current.mana || 10}</b>` : ''}`;
     $id('continueBtn').classList.remove('hide');
-    showResult(ok, ok ? `+${earned} XP · Knowledge gained` : 'Mistake recorded for spaced review');
-    save(); render(); updateQuestUI();
+    showResult(ok, ok ? (bossDefeated ? 'Guardian slain · +45 XP · +12 runes' : `+${earned} XP · The boss is wounded`) : 'The boss countered · −5 HP · Mistake saved for revision');
+    save(); render(); updateQuestUI(); updateArenaHealth('fieldBattle');
+    if (state.hp <= 0) triggerDeath(current, 'field', 'answer');
   };
 
   // Rebind the start control because the original script registered its first function reference.
@@ -164,6 +329,7 @@
   newStart.addEventListener('click', () => start());
 
   function showExtra(name) {
+    stopCombatClock();
     ['mapScreen', 'gameScreen', 'characterScreen', 'armoryScreen', 'questScreen', 'skillScreen', 'campaignRecord'].forEach(id => $id(id)?.classList.add('hide'));
     ['engTab', 'intTab', 'charTab', 'armoryTab'].forEach(id => $id(id)?.classList.remove('active'));
     if (name === 'quests') $id('questScreen').classList.remove('hide');
@@ -204,8 +370,8 @@
     const world = selectedWorld.eng || 0;
     const pool = bank.eng.filter(q => q.world === world).sort((a, b) => levelValue(b) - levelValue(a));
     const harder = pool.slice(0, Math.max(8, Math.ceil(pool.length * 0.45)));
-    openChallenge('boss', shuffle(harder).slice(0, 5));
     $id('bossName').textContent = `${engWorlds[world]} · Region Warden`;
+    openChallenge('boss', shuffle(harder).slice(0, 5));
   }
   function startReview() {
     if (!state.reviewQueue.length) { updateQuestUI(); return; }
@@ -219,6 +385,8 @@
     $id('challengeTitle').textContent = challenge.mode === 'boss' ? ($id('bossName').textContent || q.title) : (q.title || 'Trial');
     $id('challengeCount').textContent = `${challenge.index + 1} / ${challenge.pool.length}`;
     $id('challengeQuestion').textContent = q.q;
+    renderArena('challengeBattle', q, q.map || 'eng', q.world ?? selectedWorld.eng, challenge.mode === 'boss' ? challenge.enemyHp : 100, challenge.mode);
+    startCombatClock('challengeBattle', q, 'challenge');
     $id('challengeFeedback').innerHTML = '';
     $id('challengeNext').classList.add('hide');
     $id('bossHealth').style.width = `${challenge.enemyHp}%`;
@@ -239,8 +407,17 @@
       ? String(input).trim() !== '' && Number.isFinite(Number(input)) && Math.abs(Number(input) - Number(q.answer)) <= Number(q.tol || 0.01)
       : Number(input) === Number(q.c);
     challenge.answered = true; challenge.attempted++;
+    stopCombatClock();
     if (ok) challenge.correct++;
-    if (challenge.mode === 'boss') challenge.enemyHp = Math.max(0, challenge.enemyHp - (ok ? 20 : 5));
+    if (challenge.mode === 'boss' && ok) challenge.enemyHp = Math.max(0, challenge.enemyHp - 20);
+    if (ok) {
+      animateStrike('challengeBattle', challenge.mode === 'boss' && challenge.enemyHp <= 0);
+      arenaEvent('challengeBattle', challenge.mode === 'boss' && challenge.enemyHp <= 0 ? 'THE REGION WARDEN FALLS' : 'A CLEAN STRIKE · PIXELATED BLOOD SPILLS', 'hit');
+    } else {
+      animateCounter('challengeBattle');
+      arenaEvent('challengeBattle', 'THE ENEMY COUNTERS · YOU LOSE YOUR FOOTING', 'hurt');
+    }
+    const enemyBar = $id('challengeEnemyHp'); if (enemyBar) enemyBar.style.width = `${challenge.mode === 'boss' ? challenge.enemyHp : 100}%`;
     if (challenge.mode !== 'review') {
       recordLearning(q, q.map || 'eng', ok);
       if (!ok) state.hp = Math.max(0, state.hp - (challenge.mode === 'boss' ? 6 : 2));
@@ -263,7 +440,8 @@
     document.querySelectorAll('[data-ci]').forEach((b, i) => { b.disabled = true; if (i === Number(q.c)) b.classList.add('correct'); else if (i === Number(input)) b.classList.add('wrong'); });
     $id('challengeNext').classList.remove('hide');
     $id('challengeNext').textContent = challenge.index + 1 >= challenge.pool.length || (challenge.mode === 'boss' && challenge.enemyHp <= 0) ? 'Conclude encounter' : 'Continue →';
-    save(); render(); updateQuestUI();
+    save(); render(); updateQuestUI(); updateArenaHealth('challengeBattle');
+    if (state.hp <= 0) triggerDeath(q, 'challenge', 'answer');
   }
   function finishChallenge() {
     const mode = challenge.mode;
@@ -290,6 +468,7 @@
     save(); render(); updateQuestUI();
   }
   function closeChallenge() {
+    stopCombatClock();
     $id('challengeModal').classList.add('hide'); $id('challengeClose').classList.add('hide');
     showExtra('quests');
   }
@@ -377,11 +556,13 @@
   };
   const originalSetMap = setMap;
   setMap = function (m) {
+    stopCombatClock();
     ['questScreen', 'skillScreen', 'characterScreen', 'armoryScreen'].forEach(id => $id(id)?.classList.add('hide'));
     $id('campaignRecord')?.classList.remove('hide');
     originalSetMap(m);
   };
 
   setMap('eng'); render(); updateQuestUI(); updateSkillUI();
+  if (state.hp <= 0) triggerDeath(null, 'field', 'answer');
   document.querySelectorAll('[data-nav="eng"]').forEach(b => b.classList.add('active'));
 })();

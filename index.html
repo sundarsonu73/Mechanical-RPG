@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#17120d">
+<meta name="theme-color" content="#0d1215">
 <meta name="description" content="Mechanical Engineering and Scientist Intuition RPG for ISRO preparation.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -116,6 +116,152 @@ button{-webkit-tap-highlight-color:transparent}
 @media(min-width:561px){.mobile-dock{gap:8px}.mobile-dock .dock-btn{font-size:11px}}
 @media(prefers-reduced-motion:reduce){.daily-track i,.boss-track i{transition:none}html{scroll-behavior:auto}}
 
+
+/* Immersive motion layer: subtle ash, responsive feedback, and encounter transitions */
+body{position:relative;isolation:isolate}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.32;background:radial-gradient(2px 2px at 12% 28%,#d8a45b88 45%,transparent 70%),radial-gradient(1px 1px at 78% 18%,#e8c77f88 45%,transparent 70%),radial-gradient(2px 2px at 66% 72%,#b8783f66 45%,transparent 70%),radial-gradient(1px 1px at 28% 86%,#e0bd7a77 45%,transparent 70%);background-size:310px 310px;animation:ashDrift 24s linear infinite}
+@keyframes ashDrift{0%{background-position:0 0,0 0,0 0,0 0}100%{background-position:0 -310px,0 -620px,0 -465px,0 -775px}}
+.brand{animation:brandEmber 4.5s ease-in-out infinite alternate}
+@keyframes brandEmber{from{text-shadow:0 2px 8px #a66a2a22}to{text-shadow:0 2px 18px #d99b4b77}}
+.card{transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease}
+.card:active{transform:translateY(1px)}
+.stat{transition:transform .2s ease,border-color .2s ease}
+.stat:active{transform:scale(.97);border-color:#a77c43}
+.world{transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease,background .22s ease}
+.world:active,.action-tile:active{transform:scale(.975)}
+.world.selected{animation:selectedRune 2.8s ease-in-out infinite}
+@keyframes selectedRune{0%,100%{box-shadow:inset 0 0 0 1px #8b642f,0 0 0 #d0a45f00}50%{box-shadow:inset 0 0 0 1px #bd9254,0 0 16px #d0a45f22}}
+.btn,.answer,.action-tile,.dock-btn{transition:transform .14s ease,filter .18s ease,border-color .18s ease,box-shadow .18s ease}
+.btn:active,.answer:active,.dock-btn:active{transform:scale(.97);filter:brightness(1.22)}
+.btn.primary{box-shadow:0 0 0 0 #d9b36b55;animation:callToAction 3.4s ease-in-out infinite}
+@keyframes callToAction{0%,75%,100%{box-shadow:0 0 0 0 #d9b36b00}85%{box-shadow:0 0 0 5px #d9b36b18}}
+#gameScreen:not(.hide){animation:screenRise .42s cubic-bezier(.2,.8,.2,1) both}
+.challenge-modal:not(.hide) .challenge-panel{animation:panelArrive .36s cubic-bezier(.16,1,.3,1) both}
+@keyframes screenRise{from{opacity:0;transform:translateY(16px) scale(.99);filter:blur(2px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+@keyframes panelArrive{from{opacity:0;transform:translateY(22px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+.question,.challenge-question{animation:textReveal .38s ease both}
+@keyframes textReveal{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+.answer{transform-origin:center;animation:answerAppear .3s ease both}
+.answer:nth-child(2){animation-delay:.045s}.answer:nth-child(3){animation-delay:.09s}.answer:nth-child(4){animation-delay:.135s}
+@keyframes answerAppear{from{opacity:0;transform:translateX(-9px)}to{opacity:1;transform:translateX(0)}}
+.answer.correct{animation:correctStrike .52s ease both;box-shadow:0 0 18px #9baf8340}
+.answer.wrong{animation:wrongImpact .42s ease both;box-shadow:0 0 14px #b96b5e35}
+@keyframes correctStrike{0%{transform:scale(1)}35%{transform:scale(1.035);filter:brightness(1.45)}100%{transform:scale(1);filter:brightness(1)}}
+@keyframes wrongImpact{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+.feedback{animation:feedbackReveal .3s ease both}
+.feedback.good{box-shadow:inset 3px 0 #9baf83}.feedback.bad{box-shadow:inset 3px 0 #b96b5e}
+@keyframes feedbackReveal{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.result-toast.show .result-sigil{animation:sigilFlash .65s cubic-bezier(.2,.8,.2,1) both}
+@keyframes sigilFlash{0%{transform:rotate(-25deg) scale(.5);filter:brightness(2)}65%{transform:rotate(8deg) scale(1.14)}100%{transform:rotate(0) scale(1)}}
+.sigil{animation:sigilFloat 4s ease-in-out infinite}
+@keyframes sigilFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.boss-track i{position:relative;overflow:hidden}
+.boss-track i::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 25%,#fff5 48%,transparent 70%);transform:translateX(-120%);animation:healthGleam 3s ease-in-out infinite}
+@keyframes healthGleam{60%,100%{transform:translateX(120%)}}
+.mobile-dock .dock-btn.active{box-shadow:inset 0 2px #d9b36b66;animation:dockWake .25s ease both}
+@keyframes dockWake{from{transform:translateY(4px);opacity:.7}to{transform:translateY(0);opacity:1}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+
+
+/* ELDEN-RING-LIKE DUSK PALETTE: tarnished silver, storm slate, peat, moss and restrained crimson. */
+:root{--bg:#090e12;--panel:#151c20;--panel2:#20292c;--line:#465154;--text:#d6dbd3;--muted:#929d9c;--accent:#9aa7a4;--good:#8ba99a;--bad:#a65c58;--gold:#9da7a0}
+body{background:radial-gradient(ellipse at 50% -12%,#394447 0%,#1c2528 32%,#0b1013 76%);color:var(--text)}
+.brand{color:#c4c9c0;text-shadow:0 2px 14px #b9c2bd24;animation:brandMist 6s ease-in-out infinite alternate}
+@keyframes brandMist{from{text-shadow:0 2px 8px #b9c2bd12}to{text-shadow:0 2px 18px #c1cbc633}}
+.eyebrow{color:#9da9a5}.badge{border-color:#596765;color:#bdc5bc;background:#141b1d}
+.card{background:linear-gradient(145deg,#20292b,#111719 72%);border-color:#465154}
+.stat,.world{background:#101719;border-color:#3f4b4d}.stat b{color:#c1c9c1}
+.progress{background:#293436}.progress>i{background:linear-gradient(90deg,#607a78,#a6b4aa)}
+.btn{background:#20292b;border-color:#566362;color:#d6dbd3}.btn.active,.btn.primary{background:linear-gradient(#758883,#465b59);border-color:#98aaa3;color:#f0f2e9}
+.section-title{color:#c4cbc2}.world b{color:#d4d8ce}.world.selected{border-color:#93a39c;background:linear-gradient(145deg,#263434,#151d1e);box-shadow:inset 0 0 0 1px #667d78}
+.answer{background:#11191b;border-color:#465154;color:#d6dbd3}.answer.correct{background:#1d302a;border-color:#829e8c}.answer.wrong{background:#332022;border-color:#985956}
+.feedback{background:#11191b;border-color:#465154}.feedback.good{border-color:#829e8c}.feedback.bad{border-color:#985956}
+.mobile-dock{background:linear-gradient(180deg,#1b2426f5,#0b1113fa);border-top-color:#4e5f60}.mobile-dock .dock-btn{color:#a5b0aa}.mobile-dock .dock-btn.active{color:#e1e5da;border-color:#71827d;background:#273331;box-shadow:inset 0 2px #aab8ad55}
+.action-tile{background:linear-gradient(145deg,#25302f,#111719);border-color:#566662;color:#d6dbd3}.action-tile strong{color:#c4cbc0}.action-tile small{color:#9da9a5}
+.daily-track{background:#293436}.daily-track i{background:linear-gradient(90deg,#617c77,#a6b4aa)}
+.challenge-panel{background:linear-gradient(145deg,#20292b,#0e1416);border-color:#61716e}
+.boss-track{background:#302326;border-color:#72504e}.boss-track i{background:linear-gradient(90deg,#602f33,#a65c58)}
+.nat-entry label{color:#b9c2b7}.nat-entry input{border-color:#657672;background:#0e1517;color:#e4e8df}
+.result-toast{background:linear-gradient(145deg,#26302f,#101618);border-color:#73847d}.result-copy strong{color:#d3dbd0}.result-toast.fail{border-color:#985956;background:linear-gradient(145deg,#302022,#120f10)}
+.result-sigil{border-color:#82928a;color:#d0d8cd;background:#172120}.result-toast.fail .result-sigil{border-color:#985956;color:#c77a73}
+.gear strong,.tag{color:#c3cbc1}.tag{border-color:#566662}
+.portrait .sigil{border-color:#75847e;background:radial-gradient(circle,#303b39,#111719 70%);color:#bac5ba}
+.nemesis-row{color:#c6a7a1}.nemesis-row b{color:#c27b73}
+.btn.primary{animation:callToAction 4.2s ease-in-out infinite}
+@keyframes callToAction{0%,75%,100%{box-shadow:0 0 0 0 #a7b8ae00}85%{box-shadow:0 0 0 5px #a7b8ae18}}
+.world.selected{animation:selectedRune 3.4s ease-in-out infinite}
+@keyframes selectedRune{0%,100%{box-shadow:inset 0 0 0 1px #657b75,0 0 0 #aab8ad00}50%{box-shadow:inset 0 0 0 1px #9aaca2,0 0 14px #aab8ad1c}}
+
+/* Pixel-art battlefield: small equipped Tarnished against a region guardian. */
+.battlefield{position:relative;overflow:hidden;margin:13px 0 15px;padding:9px 10px 7px;border:1px solid #465353;background:linear-gradient(180deg,#1b2729,#12191b 70%,#0b1012);box-shadow:inset 0 0 28px #0009}
+.battlefield:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.45;background:linear-gradient(110deg,transparent 0 20%,#b8c3b21a 48%,transparent 70%),radial-gradient(ellipse at 50% 0%,#aab8ad18,transparent 64%)}
+.arena-top,.arena-bottom{position:relative;z-index:4;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:9px;letter-spacing:.15em;color:#aeb8b0}
+.arena-enemy-track{height:4px;position:relative;z-index:4;background:#2c3030;margin:5px 0 1px;overflow:hidden}.arena-enemy-track i{display:block;width:100%;height:100%;background:linear-gradient(90deg,#6f383b,#ad6960);transition:width .35s ease}
+.arena-boss-label{font-weight:800;color:#c1c9bf;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:72%}
+.arena-clock{font:700 12px/1.2 ui-monospace,monospace;color:#b8c3bb;border:1px solid #566563;padding:4px 7px;background:#0b1113}
+.arena-clock.urgent{color:#d58a80;border-color:#985956;animation:clockWarn .8s steps(2,end) infinite}
+@keyframes clockWarn{50%{opacity:.55}}
+.arena-stage{height:126px;position:relative;display:flex;align-items:flex-end;justify-content:space-between;padding:0 7% 4px;isolation:isolate}
+.arena-moon{position:absolute;width:54px;height:54px;border-radius:50%;top:9px;left:48%;background:radial-gradient(circle,#c2c9b455,#aab6b01a 64%,transparent 70%);filter:blur(.4px)}
+.arena-ruins{position:absolute;inset:0;opacity:.4;background:linear-gradient(90deg,transparent 0 6%,#66716b 6% 8%,transparent 8% 17%,#596560 17% 20%,transparent 20% 75%,#626d66 75% 78%,transparent 78% 88%,#59645e 88% 91%,transparent 91%);clip-path:polygon(0 35%,6% 35%,6% 0,10% 0,10% 52%,18% 52%,18% 18%,22% 18%,22% 55%,77% 55%,77% 12%,82% 12%,82% 50%,88% 50%,88% 0,93% 0,93% 52%,100% 52%,100% 100%,0 100%)}
+.arena-floor{position:absolute;bottom:0;left:0;right:0;height:25px;background:linear-gradient(180deg,#263230,#131a1b);border-top:1px solid #59645e;clip-path:polygon(0 15%,17% 0,35% 28%,57% 3%,74% 30%,100% 6%,100% 100%,0 100%)}
+.arena-fighter{position:relative;z-index:3;width:84px;height:116px;display:flex;align-items:flex-end;justify-content:center;image-rendering:pixelated;filter:drop-shadow(0 5px 4px #000a);transform-origin:50% 90%}
+.arena-fighter svg{width:100%;height:100%;overflow:visible;image-rendering:pixelated;shape-rendering:crispEdges}
+.warrior-fighter{margin-left:4%;animation:warriorIdle 2.8s steps(4,end) infinite}
+.boss-fighter{width:104px;height:124px;margin-right:2%;animation:bossIdle 3.8s ease-in-out infinite}
+@keyframes warriorIdle{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+@keyframes bossIdle{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-2px) scale(1.01)}}
+.arena-bottom{margin-top:2px;font-size:8px;letter-spacing:.1em;color:#9da8a1}
+.arena-bottom>span:first-child{max-width:70%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.arena-hp{height:5px;width:27%;background:#293333;border:1px solid #64716b;display:block;overflow:hidden;flex:0 0 27%}
+.arena-hp i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#788c7c,#bac3b5);transition:width .35s}
+.arena-event{position:relative;z-index:4;min-height:16px;text-align:center;font-size:9px;letter-spacing:.12em;color:#9eaaa2;margin-top:5px;text-transform:uppercase}
+.arena-event.hit{color:#c3cbc0}.arena-event.hurt{color:#cb8178}
+.blood-layer,.arena-flash{position:absolute;inset:0;z-index:5;pointer-events:none;overflow:hidden}
+.blood-pixel{position:absolute;width:4px;height:4px;background:#8e292f;box-shadow:2px 2px 0 #5b2026;image-rendering:pixelated;animation:bloodFlick .58s steps(3,end) forwards}
+@keyframes bloodFlick{0%{opacity:0;transform:translate(0,0) scale(.5)}20%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.75)}}
+.battlefield.strike .warrior-fighter{animation:warriorLunge .32s steps(3,end)}
+.battlefield.strike .boss-fighter{animation:bossCut .5s steps(2,end)}
+@keyframes warriorLunge{0%{transform:translateX(0)}50%{transform:translateX(16px) rotate(5deg)}100%{transform:translateX(0)}}
+@keyframes bossCut{0%{filter:drop-shadow(0 5px 4px #000a)}25%{transform:translateX(3px) rotate(5deg);filter:drop-shadow(0 0 10px #a64d4d)}55%{transform:translateX(-3px) rotate(-3deg);filter:brightness(1.6) drop-shadow(0 0 8px #a64d4d)}100%{transform:translateX(0);filter:drop-shadow(0 5px 4px #000a)}}
+.battlefield.counter .boss-fighter{animation:bossLunge .35s steps(3,end)}
+.battlefield.counter .warrior-fighter{animation:warriorRecoil .42s steps(3,end)}
+@keyframes bossLunge{45%{transform:translateX(-14px) scale(1.04)}100%{transform:translateX(0)}}
+@keyframes warriorRecoil{20%,60%{transform:translateX(-7px) rotate(-5deg)}40%,80%{transform:translateX(3px) rotate(3deg)}100%{transform:translateX(0)}}
+.battlefield.defeated .boss-fighter{animation:bossFall .85s steps(5,end) forwards}
+@keyframes bossFall{30%{transform:translateY(-7px) rotate(-8deg);filter:brightness(1.5)}100%{transform:translateY(38px) rotate(20deg);opacity:.12;filter:grayscale(1)}}
+.battlefield.defeated .arena-boss-label{color:#a7b4aa}
+.battlefield.player-fallen .warrior-fighter{animation:warriorFall .8s ease forwards}
+@keyframes warriorFall{to{transform:translateY(22px) rotate(70deg);opacity:.35}}
+.challenge-battlefield{margin-top:12px}.challenge-panel>.boss-track{display:none}
+.challenge-battlefield .arena-stage{height:116px}
+.challenge-battlefield .arena-fighter{height:105px}
+.challenge-battlefield .boss-fighter{height:112px}
+.weapon-visual{transform-origin:73px 51px}
+.battlefield.strike .weapon-visual{animation:bladeArc .28s steps(3,end)}
+@keyframes bladeArc{50%{transform:rotate(-48deg) translate(3px,-2px)}}
+.battlefield.world-moss .boss-fighter{filter:sepia(.15) hue-rotate(35deg) saturate(.7) drop-shadow(0 5px 4px #000a)}
+.battlefield.world-frost .boss-fighter{filter:hue-rotate(165deg) saturate(.55) drop-shadow(0 5px 4px #000a)}
+.battlefield.world-rust .boss-fighter{filter:hue-rotate(315deg) saturate(.65) drop-shadow(0 5px 4px #000a)}
+.battlefield.world-void .boss-fighter{filter:grayscale(.65) contrast(1.15) drop-shadow(0 5px 4px #000a)}
+
+.death-overlay{position:fixed;z-index:180;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;background:radial-gradient(ellipse at center,#202a2bdd,#080c0ff5 75%);backdrop-filter:blur(7px)}
+.death-overlay.hide{display:none}
+.death-panel{width:min(100%,480px);max-height:92dvh;overflow:auto;text-align:center;padding:24px 18px 18px;background:linear-gradient(155deg,#222b2c,#111719 75%);border:1px solid #6c7972;box-shadow:0 25px 90px #000e}
+.death-icon{width:64px;height:64px;margin:0 auto 13px;display:grid;place-items:center;border:1px solid #829088;background:#182120;color:#c3cbc0;font-size:38px;line-height:1;animation:bookDrift 3s ease-in-out infinite}
+@keyframes bookDrift{50%{transform:translateY(-5px);filter:brightness(1.25)}}
+.death-panel h2{font:600 22px/1.2 Georgia,serif;letter-spacing:.2em;color:#d5d8ce;margin:8px 0}
+.death-lead{font-size:13px;color:#aab3ab;margin:0 0 17px}
+.revision-card{text-align:left;padding:14px;border:1px solid #53635e;background:#0f1719}
+.revision-mark{font-size:9px;letter-spacing:.18em;color:#aab7aa}
+.revision-card h3{font:600 17px/1.3 Georgia,serif;color:#d3d9ce;margin:9px 0}
+.revision-prompt{font-size:12px;line-height:1.55;color:#b9c1b8;margin:0 0 10px}
+.revision-explanation{font-size:13px;line-height:1.6;color:#d2d8d0;border-top:1px solid #3d4a47;padding-top:10px;white-space:pre-wrap}
+.death-hint{font-size:11px;line-height:1.5;color:#9ba7a0;margin:14px 2px}
+.death-return{width:100%;min-height:52px}
+@media(max-width:380px){.arena-stage{height:116px;padding-left:2%;padding-right:2%}.arena-fighter{width:72px;height:105px}.boss-fighter{width:90px;height:112px}.arena-boss-label{max-width:68%}.death-panel{padding:19px 13px}}
+@media(prefers-reduced-motion:reduce){.warrior-fighter,.boss-fighter,.death-icon{animation:none!important}.battlefield.strike .warrior-fighter,.battlefield.strike .boss-fighter,.battlefield.counter .boss-fighter,.battlefield.counter .warrior-fighter,.battlefield.defeated .boss-fighter{animation:none!important}.blood-pixel{display:none}}
+
 </style>
 </head>
 <body>
@@ -137,6 +283,36 @@ button{-webkit-tap-highlight-color:transparent}
 </section>
 <section id="gameScreen" class="card hide">
  <div class="row small muted"><span id="gameMap">ENGINEERING MAP</span><span style="text-align:right" id="difficulty">INTERMEDIATE</span></div>
+ <div class="battlefield" id="fieldBattle" aria-label="Your warrior faces the regional boss">
+  <div class="arena-top"><span class="arena-boss-label" id="fieldBossName">THE ASHEN WARDEN</span><span class="arena-clock" id="fieldTimer">00:00</span></div>
+  <div class="arena-enemy-track"><i id="fieldEnemyHp" style="width:100%"></i></div>
+  <div class="arena-stage">
+   <div class="arena-moon"></div><div class="arena-ruins"></div><div class="arena-floor"></div>
+   <div class="arena-fighter warrior-fighter" id="fieldWarrior">
+    <svg viewBox="0 0 96 120" role="img" aria-label="Armoured warrior with sword and shield" shape-rendering="crispEdges">
+     <g class="warrior-cape"><path d="M31 39h31l8 53H23z" fill="#343b3a"/><path d="M31 43h31l-5 36H29z" fill="#5b3438"/></g>
+     <path d="M34 28h28v24H34z" fill="#7f8882"/><path d="M30 27h36v9H30z" fill="#3e4847"/><path d="M36 13h24v24H36z" fill="#89938e"/><path d="M32 20h32v8H32z" fill="#4c5653"/><path d="M39 26h6v3h-6zM52 26h6v3h-6z" fill="#a7b0aa"/><path d="M44 28h8v3h-8z" fill="#141819"/>
+     <path d="M28 43h40v31H28z" fill="#68736e"/><path d="M35 44h26v26H35z" fill="#87918a"/><path d="M43 45h10v25H43z" fill="#394442"/><path d="M28 48h8v18h-8zM60 48h8v18h-8z" fill="#a0a79d"/>
+     <path d="M23 49h9v28h-9zM64 48h9v29h-9z" fill="#626e69"/><path d="M20 75h14v7H20zM63 75h14v7H63z" fill="#303a39"/>
+     <path d="M31 74h13v24H31zM52 74h13v24H52z" fill="#58635e"/><path d="M29 94h17v8H29zM50 94h18v8H50z" fill="#252c2d"/><path d="M27 101h20v6H27zM49 101h22v6H49z" fill="#111719"/>
+     <path d="M13 54h15v27H13z" fill="#5c6c68"/><path d="M10 60h18v18H10z" fill="#8c9890"/><path d="M14 64h10v10H14z" fill="#4a5653"/><path d="M18 59h3v20h-3z" fill="#bdc2b6"/>
+     <g id="fieldWeapon" class="weapon-visual"><path d="M72 47l7-4 14-31-4-3-19 29z" fill="#bbc2bb"/><path d="M68 44l13-13 3 3-13 13z" fill="#69736f"/><path d="M67 47l8 7-4 4-8-7z" fill="#4a3c35"/></g>
+    </svg>
+   </div>
+   <div class="arena-fighter boss-fighter" id="fieldBoss">
+    <svg viewBox="0 0 112 132" role="img" aria-label="A hulking ash warden boss" shape-rendering="crispEdges">
+     <path d="M25 30L9 7l5 31 12 8zM82 30L101 4l-7 38-13 6z" fill="#6a706a"/><path d="M20 35h72v30H20z" fill="#454d4b"/><path d="M30 17h52v37H30z" fill="#252c2e"/><path d="M38 30h12v5H38zM62 30h12v5H62z" fill="#a64e49"/><path d="M49 37h14v8H49z" fill="#101517"/>
+     <path d="M20 54h72v44H20z" fill="#59615c"/><path d="M28 58h56v31H28z" fill="#323a39"/><path d="M45 58h22v33H45z" fill="#78817a"/><path d="M18 62h13v34H18zM81 62h13v34H81z" fill="#343e3d"/><path d="M11 89h21v9H11zM80 89h21v9H80z" fill="#69716a"/>
+     <path d="M31 96h18v25H31zM64 96h18v25H64z" fill="#313938"/><path d="M26 117h26v9H26zM61 117h28v9H61z" fill="#171e20"/><path d="M35 66h7v15h-7zM70 66h7v15h-7z" fill="#a1a79b"/>
+     <path d="M13 69h8v20h-8zM92 66h9v23h-9z" fill="#7d8580"/><path d="M4 85h15v8H4zM91 86h16v8H91z" fill="#252d2f"/>
+    </svg>
+   </div>
+   <div class="blood-layer" id="fieldBlood" aria-hidden="true"></div>
+   <div class="arena-flash" id="fieldFlash" aria-hidden="true"></div>
+  </div>
+  <div class="arena-bottom"><span id="fieldGear">RUSTED GREATBLADE · ASHEN PLATE</span><span class="arena-hp"><i id="fieldPlayerHp" style="width:100%"></i></span></div>
+  <div class="arena-event" id="fieldEvent" aria-live="polite">The fog closes around the arena.</div>
+ </div>
  <div class="section-title" id="qTitle">Mission</div><div class="question" id="question"></div>
  <div class="answers" id="answers"></div><div id="feedback" aria-live="polite"></div>
  <button class="btn primary hide" style="width:100%;margin-top:12px" id="continueBtn">Continue →</button>
@@ -178,6 +354,19 @@ button{-webkit-tap-highlight-color:transparent}
  <div class="challenge-panel">
   <div id="bossName" class="hide"></div><div class="challenge-head"><div><div class="eyebrow" id="challengeMode">THE ABYSS</div><div class="section-title" id="challengeTitle">Encounter</div></div><button class="btn" id="challengeDismiss" aria-label="Close encounter">✕</button></div>
   <div class="small muted" id="challengeCount" style="margin-top:8px">1 / 3</div>
+  <div class="battlefield challenge-battlefield" id="challengeBattle" aria-label="Your warrior fights the encounter guardian">
+   <div class="arena-top"><span class="arena-boss-label" id="challengeBossName">THE REGION WARDEN</span><span class="arena-clock" id="challengeTimer">00:00</span></div>
+   <div class="arena-enemy-track"><i id="challengeEnemyHp" style="width:100%"></i></div>
+   <div class="arena-stage"><div class="arena-moon"></div><div class="arena-ruins"></div><div class="arena-floor"></div>
+    <div class="arena-fighter warrior-fighter" id="challengeWarrior"><svg viewBox="0 0 96 120" role="img" aria-label="Armoured warrior" shape-rendering="crispEdges">
+     <path d="M31 39h31l8 53H23z" fill="#343b3a"/><path d="M31 43h31l-5 36H29z" fill="#5b3438"/><path d="M34 28h28v24H34z" fill="#7f8882"/><path d="M30 27h36v9H30z" fill="#3e4847"/><path d="M36 13h24v24H36z" fill="#89938e"/><path d="M32 20h32v8H32z" fill="#4c5653"/><path d="M39 26h6v3h-6zM52 26h6v3h-6z" fill="#a7b0aa"/><path d="M44 28h8v3h-8z" fill="#141819"/><path d="M28 43h40v31H28z" fill="#68736e"/><path d="M35 44h26v26H35z" fill="#87918a"/><path d="M43 45h10v25H43z" fill="#394442"/><path d="M28 48h8v18h-8zM60 48h8v18h-8z" fill="#a0a79d"/><path d="M23 49h9v28h-9zM64 48h9v29h-9z" fill="#626e69"/><path d="M20 75h14v7H20zM63 75h14v7H63z" fill="#303a39"/><path d="M31 74h13v24H31zM52 74h13v24H52z" fill="#58635e"/><path d="M29 94h17v8H29zM50 94h18v8H50z" fill="#252c2d"/><path d="M27 101h20v6H27zM49 101h22v6H49z" fill="#111719"/><path d="M13 54h15v27H13z" fill="#5c6c68"/><path d="M10 60h18v18H10z" fill="#8c9890"/><path d="M14 64h10v10H14z" fill="#4a5653"/><path d="M18 59h3v20h-3z" fill="#bdc2b6"/><g id="challengeWeapon" class="weapon-visual"><path d="M72 47l7-4 14-31-4-3-19 29z" fill="#bbc2bb"/><path d="M68 44l13-13 3 3-13 13z" fill="#69736f"/><path d="M67 47l8 7-4 4-8-7z" fill="#4a3c35"/></g>
+    </svg></div>
+    <div class="arena-fighter boss-fighter" id="challengeBoss"><svg viewBox="0 0 112 132" role="img" aria-label="A hulking boss" shape-rendering="crispEdges"><path d="M25 30L9 7l5 31 12 8zM82 30L101 4l-7 38-13 6z" fill="#6a706a"/><path d="M20 35h72v30H20z" fill="#454d4b"/><path d="M30 17h52v37H30z" fill="#252c2e"/><path d="M38 30h12v5H38zM62 30h12v5H62z" fill="#a64e49"/><path d="M49 37h14v8H49z" fill="#101517"/><path d="M20 54h72v44H20z" fill="#59615c"/><path d="M28 58h56v31H28z" fill="#323a39"/><path d="M45 58h22v33H45z" fill="#78817a"/><path d="M18 62h13v34H18zM81 62h13v34H81z" fill="#343e3d"/><path d="M11 89h21v9H11zM80 89h21v9H80z" fill="#69716a"/><path d="M31 96h18v25H31zM64 96h18v25H64z" fill="#313938"/><path d="M26 117h26v9H26zM61 117h28v9H61z" fill="#171e20"/><path d="M35 66h7v15h-7zM70 66h7v15h-7z" fill="#a1a79b"/><path d="M13 69h8v20h-8zM92 66h9v23h-9z" fill="#7d8580"/><path d="M4 85h15v8H4zM91 86h16v8H91z" fill="#252d2f"/></svg></div>
+    <div class="blood-layer" id="challengeBlood" aria-hidden="true"></div><div class="arena-flash" id="challengeFlash" aria-hidden="true"></div>
+   </div>
+   <div class="arena-bottom"><span id="challengeGear">RUSTED GREATBLADE · ASHEN PLATE</span><span class="arena-hp"><i id="challengePlayerHp" style="width:100%"></i></span></div>
+   <div class="arena-event" id="challengeEvent" aria-live="polite">A presence stirs in the mist.</div>
+  </div>
   <div class="boss-track"><i id="bossHealth"></i></div>
   <div class="challenge-question" id="challengeQuestion"></div>
   <div class="answers" id="challengeAnswers"></div>
@@ -196,6 +385,16 @@ button{-webkit-tap-highlight-color:transparent}
 </section>
 <div class="footer">MECHANICAL RPG · ASHEN EDITION · 200 TRIALS · Progress stored locally on this device</div>
 </main>
+<div class="death-overlay hide" id="deathOverlay" role="dialog" aria-modal="true" aria-labelledby="deathTitle">
+ <section class="death-panel">
+  <div class="death-icon" aria-hidden="true">▤</div>
+  <div class="eyebrow">THE LAST GRACE</div><h2 id="deathTitle">YOU HAVE FALLEN</h2>
+  <p class="death-lead">The warrior has fallen. The lesson remains.</p>
+  <div class="revision-card"><div class="revision-mark">✦ REVISION REQUIRED</div><h3 id="deathTopic">Return to the fundamentals</h3><p class="revision-prompt" id="deathPrompt"></p><div class="revision-explanation" id="deathExplanation"></div></div>
+  <p class="death-hint">Read the explanation, revisit the governing concept, then return to the battlefield with renewed health.</p>
+  <button class="btn primary death-return" id="deathReturn">I HAVE REVISED · RETURN TO GRACE</button>
+ </section>
+</div>
 <script src="./numericals.js"></script>
 <script>
 const $=id=>document.getElementById(id);
